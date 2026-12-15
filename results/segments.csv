@@ -1,0 +1,7 @@
+scenario,tier,customers,sales
+2025,Small,65,6074.4
+2025,Medium,42,24124.36
+2025,Large,19,64721.75
+2025_ex_order,Small,65,6074.4
+2025_ex_order,Medium,43,24985.48
+2025_ex_order,Large,18,38560.63

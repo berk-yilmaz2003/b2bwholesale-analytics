@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wholesale performance | Berk Yılmaz</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f4ed;color:#142e38;font:16px Arial,sans-serif;margin:0}main{max-width:1160px;margin:auto;padding:36px 40px}
+header,.flex,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #becac5;padding-bottom:15px}b,header{font-weight:bold;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(28px,4vw,46px);letter-spacing:-1.6px;margin:26px 0 8px}p{line-height:1.5;margin:6px 0;color:#415b60}
+nav{margin:24px 0 18px}button{border:none;background:none;padding:11px 15px;cursor:pointer;font:bold 14px Arial;color:#23464e;border-radius:4px}button[aria-pressed=true]{background:#143740;color:white}
+.switch{background:#e2e7df;padding:3px;border-radius:6px}.cards,.pair{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pair{grid-template-columns:1fr 1fr}
+section{background:white;border:1px solid #dae1da;border-radius:9px;padding:21px 23px}strong{display:block;font-size:32px;letter-spacing:-1px;margin:9px 0 4px}small{color:#51686b;font-size:14px}h2{font-size:19px;margin:0 0 7px}article{margin:14px 0}article section{padding-bottom:12px}
+svg{display:block;width:100%;height:auto}i{display:inline-block;width:10px;height:10px;margin:0 6px 0 14px;background:#a5babd}i+i{background:#087667}
+footer{font-size:13px;line-height:1.5;margin-top:18px;color:#51686b}.pair strong{color:#087667;font-size:28px}.pair p{font-size:15px}
+@media(max-width:720px){main{padding:18px 12px}.cards,.pair{grid-template-columns:1fr}section{padding:16px}.scroll{overflow:auto}svg{min-width:660px}.switch button{padding:10px 7px}}
+</style>
+<main><header><span>Commercial analytics &nbsp; / &nbsp; B2B wholesale</span><span>Berk Yılmaz</span></header>
+<h1>One order drove 90% of revenue growth</h1>
+<p>In March 2025, a customer bought 5,000 rolls of thermal labels. The sale generated €25,300 in revenue and €500 in gross profit.</p>
+<nav><b>2025 versus 2024</b><div class="switch"><button onclick="show(0)">All valid sales</button><button onclick="show(1)">Exclude bulk order</button></div></nav>
+<div id="metrics" class="cards" aria-live="polite"></div>
+<article><section><div class="flex"><h2>Monthly revenue</h2><small><i></i>2024<i></i>2025</small></div><div class="scroll"><svg id="chart" role="img" aria-label="Monthly revenue comparison in euros" viewBox="0 0 1000 220"></svg></div></section></article>
+<div class="pair"><section><h2>Revenue from large accounts</h2><strong id="share"></strong><p id="accounts"></p></section>
+<section><h2>Sales growth among returning customers</h2><strong id="growth"></strong><p>111 of 123 customers returned. Tracking what they spent reveals how much the bulk sale changed the picture.</p></section></div>
+<footer>Source · Synthetic office supplies case, January 2024 through December 2025. Gross margin uses sales with valid costs. Customer shares exclude €28.36 in unattributed sales. Large accounts spent at least €1,000 in 2025. Both scenarios use the same corrected 2024 baseline.</footer></main>
+<script>
+const [annual,monthly,segments,retention,bulk]=/*DATA*/;
+const el=id=>document.getElementById(id), pct=n=>(100*n).toFixed(2)+'%',signed=n=>(n>0?'+':'')+pct(n),eur=n=>'€'+Math.round(n).toLocaleString('en-US');
+function show(s){
+document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===s));
+const a=annual[0],v=annual[s+1],margin=r=>r.profit/r.matched_sales;
+const cards=[['Revenue',eur(v.sales),signed(v.sales/a.sales-1)],['Gross profit',eur(v.profit),signed(v.profit/a.profit-1)],['Gross margin',pct(margin(v)),((margin(v)-margin(a))*100).toFixed(2)+' percentage points']];
+el('metrics').innerHTML=cards.map(([k,n,d])=>'<section><b>'+k+'</b><strong>'+n+'</strong><small>'+d+' vs 2024</small></section>').join('');
+const g=segments.filter(r=>r.scenario===v.scenario),large=g.find(r=>r.tier==='Large'),r=retention[s];
+el('share').textContent=pct(large.sales/g.reduce((n,r)=>n+Number(r.sales),0));
+el('accounts').textContent=large.customers+' of 126 customers qualified as large accounts. '+(s?'The bulk buyer moves to the medium tier.':'The bulk buyer alone accounts for over a quarter of identified sales.');
+el('growth').textContent=signed(r.current_sales/r.prior_sales-1);
+let markup='',y=n=>188-n*0.0055;
+for(let n=0;n<=30000;n+=10000)markup+='<path stroke="#e3e8e4" d="M56 '+y(n)+'H995"/><text x="46" y="'+(y(n)+5)+'" text-anchor="end">€'+n/1000+'k</text>';
+monthly.forEach(r=>{
+const j=+r.month-1,x=94+78*j,later=r.year==='2025',n=r.sales-(s&&later&&j===2?bulk.sales:0);
+markup+='<rect x="'+(x+(later?1:-21))+'" y="'+y(n)+'" width="20" height="'+(188-y(n))+'" fill="'+(later?'#087667':'#a5babd')+'"><title>'+r.year+' · '+eur(n)+'</title></rect>';
+if(!later)markup+='<text x="'+x+'" y="210" text-anchor="middle">'+('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[j])+'</text>';
+});
+el('chart').innerHTML='<g font-size="14" fill="#466068">'+markup+'</g>';
+}show(0)
+</script></html>

@@ -1,0 +1,3 @@
+scenario,base,retained,prior_sales,current_sales
+2025,123,111,64690.99,87823.14
+2025_ex_order,123,111,64690.99,62523.14
